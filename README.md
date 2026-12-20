@@ -1,206 +1,128 @@
 # SmoothPan
 
-Smooth sub-tile WASD camera panning for **Dwarf Fortress Premium** (DF 53.x), implemented as a [DFHack](https://github.com/DFHack/dfhack) plugin.
+[![Latest release](https://img.shields.io/github/v/release/leomaresc/SmoothPan-Dwarf-Fortress?label=latest%20release)](https://github.com/leomaresc/SmoothPan-Dwarf-Fortress/releases)
+[![Dwarf Fortress 53.18](https://img.shields.io/badge/Dwarf%20Fortress-53.18-b8860b)](https://github.com/DFHack/dfhack/releases/tag/53.18-r1)
+[![DFHack 53.18-r1](https://img.shields.io/badge/DFHack-53.18--r1-blue)](https://github.com/DFHack/dfhack/releases/tag/53.18-r1)
+[![Maintenance fork](https://img.shields.io/badge/fork%20of-Jospehty%2FSmoothPan-lightgrey)](https://github.com/Jospehty/SmoothPan-Dwarf-Fortress)
 
-The game continues to simulate on integer tile coordinates (`window_x` / `window_y`). Sub-pixel motion is applied only at render time by shifting map SDL blits. Mouse input is compensated so designation, hover, and UI clicks stay aligned with what you see on screen.
+Smooth sub-tile camera pan and zoom for **Dwarf Fortress**, as a [DFHack](https://github.com/DFHack/dfhack) plugin. The game still simulates on integer tile coordinates (`window_x` / `window_y`); SmoothPan applies the fractional offset only at render time and compensates mouse input, so designation, hover and UI clicks stay aligned with what you see on screen — while the HUD stays put.
 
-**Latest release: [v1.2.0](releases/v1.2.0/)** (plugin build 3.14.1) — stable smooth pan foundation with integrated edge tile stretch (gap-free fast MMB/WASD).
+> [!IMPORTANT]
+> **This is a maintenance fork.** The original project, [Jospehty/SmoothPan-Dwarf-Fortress](https://github.com/Jospehty/SmoothPan-Dwarf-Fortress), last shipped build 3.25.0 against DFHack 53.16 — it was no longer built for the current Dwarf Fortress, so the plugin stopped loading on up-to-date installs. This fork exists to fix exactly that: it is ported to the current release and kept working as DF and DFHack move forward.
 
-**DF 53.18 / DFHack 53.18-r1:** community fork [leomaresc/SmoothPan-Dwarf-Fortress](https://github.com/leomaresc/SmoothPan-Dwarf-Fortress) publishes **v1.3.2 (build 3.26.1)** rebuilt against DFHack 53.18-r1 for Dwarf Fortress 53.18 — see its Releases page. Build 3.26.1 fixes black trail artefacts when DFHack's smooth-movement plugin is enabled at the same time (map fills and interpolated sprites now receive the same pan shift as tile blits). Older DLLs (built for DFHack 53.16-r1.1 / 53.14-r2) will not load on DFHack 53.18-r1.
+> [!NOTE]
+> **Built with AI assistance.** The port to Dwarf Fortress 53.18, the compatibility fixes in this fork, and this README were produced with AI assistance, under human maintenance by [@leomaresc](https://github.com/leomaresc).
 
-**Testing: v1.3.0 (build 3.25.0) — smooth zoom + Linux.** Wheel over the map glides in/out about the cursor (RimWorld-style), built on a retained-frame map compositor that also removes the black rebake bands of vanilla zoom. Now builds for **Linux** as well as Windows. Releases are published by CI on the [Releases page](../../releases) as `v1.3.0-linux` and `v1.3.0-windows` (Windows build untested). Design: [docs/SMOOTH_ZOOM.md](docs/SMOOTH_ZOOM.md). Linux install + test guide: [docs/LINUX_TESTING.md](docs/LINUX_TESTING.md). `smoothpan zoom off` / `smoothpan compositor off` fall back to the 3.23 behaviour.
+## Compatibility
 
-Previous: [v1.1.0](releases/v1.1.0/) (3.11.52) · [v1.0.0](releases/v1.0.0/) (3.11.46)
+| | |
+|---|---|
+| **Dwarf Fortress** | **53.18** — the latest release as of 20 December 2026 |
+| **DFHack** | **53.18-r1** |
+| **Plugin build (source, `main`)** | **3.26.1** |
+| **Latest published release** | [v1.3.1](https://github.com/leomaresc/SmoothPan-Dwarf-Fortress/releases/tag/v1.3.1-linux) (build 3.26.0) — `v1.3.1-linux` / `v1.3.1-windows` |
 
----
+Build 3.26.1 (on `main`, next release targets v1.3.2) also fixes the black-trail artefacts that appeared when DFHack's `smooth-movement` plugin was enabled at the same time: map fills and interpolated sprites now receive the same pan shift as the tile blits.
 
-## Install (Windows — copy one file)
-
-You need **two things**: DFHack (for your exact DF version) and the SmoothPan plugin DLL.
-
-### 1. Install DFHack
-
-If you do not already have it:
-
-1. Download [DFHack](https://github.com/DFHack/dfhack/releases) for your **exact** Dwarf Fortress version.
-2. Follow the DFHack install instructions so `hack/` exists inside your game folder.
-
-Steam default game path:
-
-```
-C:\Program Files (x86)\Steam\steamapps\common\Dwarf Fortress\
-```
-
-### 2. Drop in SmoothPan
-
-1. Download [`smoothpan.plug.dll`](releases/v1.2.0/smoothpan.plug.dll) from this repo (or grab the whole [v1.2.0](releases/v1.2.0/) folder).
-2. Copy it to:
-
-```
-{Your Dwarf Fortress folder}\hack\plugins\smoothpan.plug.dll
-```
-
-Example (Steam):
-
-```
-C:\Program Files (x86)\Steam\steamapps\common\Dwarf Fortress\hack\plugins\smoothpan.plug.dll
-```
-
-That is the only file you need from SmoothPan. No raw edits, no init file required (optional auto-load below).
-
-### 3. Enable in-game
-
-Launch the game **through DFHack**, open the DFHack console (`ctrl` + `shift` + `d` in-game if needed), then:
-
-```
-plugin load smoothpan
-enable smoothpan
-```
-
-You should see:
-
-```
-SmoothPan 3.14.1 enabled
-```
-
-Enter a fortress and pan with **WASD** (or arrow keys) or **middle-mouse drag** on the map.
-
-### Optional — auto-load every session
-
-Add to `dfhack-config\init\dfhack.init` (create the file if missing):
-
-```
-plugin load smoothpan
-enable smoothpan
-```
-
-### Updating or removing
-
-```
-plugin unload smoothpan
-```
-
-Replace `hack\plugins\smoothpan.plug.dll`, then `plugin load smoothpan` / `enable smoothpan` again.
-
-To uninstall: unload the plugin and delete `smoothpan.plug.dll` from `hack\plugins\`.
-
-More detail: [releases/v1.2.0/INSTALL.txt](releases/v1.2.0/INSTALL.txt)
-
----
+> [!WARNING]
+> DFHack plugins are version-locked. Older SmoothPan builds (for DFHack 53.16 or older) will **not** load on DFHack 53.18-r1 — use a build made for your exact DFHack version.
 
 ## Features
 
-| Feature | Description |
-|---------|-------------|
-| **Smooth pan** | WASD / arrow keys and middle-mouse map drag with fractional tile motion |
-| **Stable HUD** | Toolbar, panels, and overlays stay fixed while the map shifts underneath |
-| **Mouse sync** | World picks, mining designation drag, and UI clicks while panned |
-| **Multi-z alignment** | Lower-z show-through and off-map passes shift with the main map |
-| **Smart performance** | Conditional z-rebake on cliffs only; lazy minimap rebuilds during pan |
-| **Diagnostics** | F7/F9 hotkeys and console commands for perf and telemetry |
+- **Smooth pan** — WASD / arrow keys and middle-mouse grab-drag with fractional tile motion, no visible tile-boundary judder
+- **Smooth zoom** — mouse wheel glides in and out around the cursor (RimWorld-style), on a retained-frame compositor that removes the black rebake bands of vanilla zoom
+- **Stable HUD** — toolbar, panels and overlays stay fixed while the map moves underneath
+- **Mouse sync** — world picks, mining designation drag and placement ghosts stay aligned with the shifted view
+- **Smart performance** — conditional z-rebake only when lower levels / cliffs are visible, lazy minimap rebuilds while panning
+- **Diagnostics** — `smoothpan diag` / `smoothpan selftest` and F7–F11 capture tooling
 
----
+## Install
+
+You need two things: [DFHack](https://github.com/DFHack/dfhack/releases) for your exact DF version, and the SmoothPan plugin from the [Releases page](https://github.com/leomaresc/SmoothPan-Dwarf-Fortress/releases). No raw edits or init files are required.
+
+### Windows
+
+1. Download `smoothpan-v1.3.1-windows-dfhack-53.18-r1.zip` and extract it.
+2. Copy `smoothpan.plug.dll` to `<Dwarf Fortress>\hack\plugins\`.
+3. Launch DF through DFHack and, in the DFHack console:
+
+   ```
+   plugin load smoothpan
+   enable smoothpan
+   ```
+
+   You should see `SmoothPan 3.26.x enabled`. Pan with **WASD** or middle-mouse drag.
+
+   > [!NOTE]
+   > The Windows release is a CI build and is marked untested; the Linux build is the tested path. Report problems with `smoothpan diag` output (see [docs/DIAGNOSTICS.md](docs/DIAGNOSTICS.md)).
+
+### Linux
+
+```bash
+tar xzf smoothpan-v1.3.1-linux-dfhack-53.18-r1.tar.gz
+cd smoothpan-v1.3.1-linux-dfhack-53.18-r1/
+./tools/linux/install.sh   # finds DF (Steam/Flatpak/DF_DIR), checks the DFHack version, installs
+```
+
+Then run `enable smoothpan` in the DFHack console. Full guide, including version/glibc troubleshooting: [docs/LINUX_TESTING.md](docs/LINUX_TESTING.md).
+
+### Optional — auto-load every session
+
+Add to `dfhack-config/init/dfhack.init` (create it if missing):
+
+```
+plugin load smoothpan
+enable smoothpan
+```
+
+To remove: `plugin unload smoothpan`, then delete `smoothpan.plug.dll` (or `.so`) from `hack/plugins/`.
 
 ## Controls
 
 | Input | Action |
-|-------|--------|
+|---|---|
 | **WASD** / arrow keys | Smooth camera pan |
-| **Middle mouse drag** (on map) | Smooth grab-pan (same camera as WASD) |
-| **F7** | Detailed perf capture (~450 frames → log file) |
-| **F8** | Debug: toggle GPS ↔ both mouse layers |
-| **F9** | Telemetry dump (blits, mouse, shift) |
-| **F10** | Classify log (HUD false-positive hunt) |
-| **F11** | Pipeline probe |
+| **Middle-mouse drag** on the map | Grab-pan (same camera as WASD) |
+| **Mouse wheel** over the map | Smooth zoom around the cursor |
+| **F7** | Perf capture (~450 frames to log) |
+| **F9** | Telemetry dump |
 
----
-
-## Default behavior (v1.2.0 / build 3.14.1)
-
-| Subsystem | Default | Notes |
-|-----------|---------|-------|
-| Pan z-rebake | **`smart`** | Full rebake only when lower-z / cliffs visible |
-| Minimap | **`lazy`** | Full rebuild at most every **2 s** while panning; sync on pan stop |
-| Mouse | **`gps`** | Automatic; no F8 ritual required |
-
-Console tuning:
-
-```
-smoothpan                  # show current modes
-smoothpan ffd smart        # pan z-rebake policy (smart | always | off)
-smoothpan minimap lazy     # minimap cost (lazy | outline | full | fast)
-smoothpan minimap interval 5000   # ms between mustmake rebuilds (80–60000)
-smoothpan perf summary     # reprint last F7 capture summary
-```
-
-Logs: `{DF folder}/dfhack-config/smoothpan/`
-
----
-
-## Install (Linux)
-
-Download `smoothpan-v1.3.0-linux-dfhack-<ver>.tar.gz` from the Releases page, then:
-
-```bash
-tar xzf smoothpan-*-linux-*.tar.gz && cd smoothpan-*-linux-*/
-./tools/linux/install.sh            # finds DF (Steam/Flatpak/DF_DIR), checks the DFHack version, installs
-./tools/linux/build.sh --install-deps   # only if install.sh reports a version or glibc mismatch
-```
-
-In game: `enable smoothpan` (or `./dfhack-run enable smoothpan` from the DF folder). Diagnostics: `smoothpan diag`, `smoothpan selftest`, `tools/linux/collect.sh`. Full guide: [docs/LINUX_TESTING.md](docs/LINUX_TESTING.md).
-
----
+Useful console commands: `smoothpan` (show modes), `smoothpan zoom off` / `smoothpan compositor off` (fall back to vanilla zoom / the 3.23 direct path), `smoothpan diag`, `smoothpan selftest`. Logs land in `dfhack-config/smoothpan/`.
 
 ## Building from source
 
-Only needed if you are developing SmoothPan or your DF/DFHack version has no pre-built release yet.
+Only needed for development, or if your DF/DFHack version has no pre-built release yet. Builds run in CI (`.github/workflows/release.yml`) on Linux (gcc-11) and Windows (MSVC); pushing a `v*` tag publishes the `-linux` and `-windows` releases.
 
-**Linux:** `tools/linux/build.sh` clones DFHack at the exact tag installed in your DF folder, builds the plugin, and installs it.
+**Linux:** `tools/linux/build.sh` clones DFHack at the exact tag installed in your DF folder, builds the plugin and installs it (`--install-deps` first if needed).
 
-**Windows:** requirements: a full [DFHack](https://github.com/DFHack/dfhack) source tree, Visual Studio 2022, CMake. MinHook is vendored in `third_party/minhook` (the build also accepts a `minhook/` folder next to the sources, as in older plugin trees).
-
-Copy or symlink this repo’s `src/` into `dfhack/plugins/smoothpan/` (or use the canonical layout in `src/CMakeLists.txt`), then:
+**Windows:** requires a full [DFHack](https://github.com/DFHack/dfhack) source tree, Visual Studio 2022 and CMake; MinHook is vendored in `third_party/minhook`. Copy or symlink `src/` into `dfhack/plugins/external/smoothpan/`, then:
 
 ```powershell
 cmake --build "{DFHack build dir}" --target smoothpan --config Release
 ```
 
-Output: `plugins/smoothpan/Release/smoothpan.plug.dll` → copy to `{DF}/hack/plugins/`.
-
-Or use `deploy.ps1` (edit `$DfPath` if your Steam install is elsewhere):
-
-```powershell
-powershell -ExecutionPolicy Bypass -File deploy.ps1
-```
-
----
+Or use `deploy.ps1` (edit `$DfPath` for non-default Steam installs).
 
 ## Documentation
 
 | Document | Contents |
-|----------|----------|
-| [docs/STATUS_3.11.md](docs/STATUS_3.11.md) | Project status and version history |
+|---|---|
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | How it works — hooks, coordinates, pipeline |
-| [docs/MOUSE_SYNC.md](docs/MOUSE_SYNC.md) | Mouse + designation compensation |
-| [docs/PERFORMANCE.md](docs/PERFORMANCE.md) | FFD policy, minimap throttling |
-| [docs/GOLDEN_PATH.md](docs/GOLDEN_PATH.md) | Target behavior and anti-patterns |
-| [docs/DIAGNOSTICS.md](docs/DIAGNOSTICS.md) | F7/F9 tooling |
 | [docs/SMOOTH_ZOOM.md](docs/SMOOTH_ZOOM.md) | Smooth zoom: compositor + zoom camera design |
-| [docs/LINUX_TESTING.md](docs/LINUX_TESTING.md) | Linux install, diag/selftest, results collection |
-| [releases/README.md](releases/README.md) | Pre-built DLL index |
-
----
+| [docs/MOUSE_SYNC.md](docs/MOUSE_SYNC.md) | Mouse + designation compensation |
+| [docs/PERFORMANCE.md](docs/PERFORMANCE.md) | Pan z-rebake policy, minimap throttling |
+| [docs/DIAGNOSTICS.md](docs/DIAGNOSTICS.md) | F7/F9 tooling, `diag` / `selftest` |
+| [docs/LINUX_TESTING.md](docs/LINUX_TESTING.md) | Linux install, testing and results collection |
+| [docs/STATUS_3.11.md](docs/STATUS_3.11.md) | Project status and version history |
 
 ## Known limitations
 
-- **Dwarf Fortress fortress mode only** — not adventure/legends
-- **Windows + Linux (x86-64)** — Windows is the tested platform; the Linux port (3.25.0) is new and under test. On Linux, keys are read from SDL, so the DF window must have focus
-- **DFHack required** — plugin must match your DF + DFHack version; after a game update, wait for updated DFHack and a new SmoothPan release if the DLL stops loading
-- **Minimap** — may lag during pan in lazy mode; catches up when you stop
-- **Cliff / open-air views** — full z-rebake while panning (required for visual correctness)
+- **Fortress mode only** — not adventure or legends mode
+- **Version-locked** — the plugin must match your DF + DFHack version; after a game update, wait for the matching DFHack and SmoothPan builds
+- **Minimap** may lag while panning in lazy mode and catches up when you stop
+- **Cliff / open-air views** trigger a full z-rebake while panning (required for visual correctness)
+- On Linux, keys are read from SDL, so the DF window must have focus
 
 ---
 
-## License / credits
-
-Built on [DFHack](https://github.com/DFHack/dfhack). Uses [MinHook](https://github.com/TsudaKageyu/minhook) for SDL interception.
+*Fork of [Jospehty/SmoothPan-Dwarf-Fortress](https://github.com/Jospehty/SmoothPan-Dwarf-Fortress), maintained by [@leomaresc](https://github.com/leomaresc) with AI assistance. Built on [DFHack](https://github.com/DFHack/dfhack); uses [MinHook](https://github.com/TsudaKageyu/minhook) for SDL interception. Original SmoothPan work belongs to its upstream author — please credit Jospehty for the plugin this fork is built on.*
