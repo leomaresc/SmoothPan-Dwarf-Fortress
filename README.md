@@ -124,6 +124,7 @@ Or use `deploy.ps1` (edit `$DfPath` for non-default Steam installs).
 - **Version-locked** — the plugin must match your DF + DFHack version; after a game update, wait for the matching DFHack and SmoothPan builds
 - **Minimap** may lag while panning in lazy mode and catches up when you stop
 - **Cliff / open-air views** trigger a full z-rebake while panning (required for visual correctness)
+- **Zoom transitions**: slight black bands or black squares can flicker while zooming in/out (more noticeable with DFHack's `smooth-movement` enabled); the settled view is unaffected — `smoothpan zoom off` (vanilla wheel) avoids it
 - On Linux, keys are read from SDL, so the DF window must have focus
 
 ---
