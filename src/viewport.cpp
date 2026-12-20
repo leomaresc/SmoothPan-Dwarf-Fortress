@@ -378,6 +378,9 @@ BlitClassification classify_blit(int x, int y, int w, int h) {
     if (w > 0 && h > 0) {
         result.tile_sized = is_tile_sized(w, h, strict_vp.tile_px);
         result.tile_aligned = is_viewport_map_aligned(x, y, strict_vp);
+        result.single_cell = strict_vp.cell_size > 0 &&
+                             std::abs(w - strict_vp.cell_size) <= 2 &&
+                             std::abs(h - strict_vp.cell_size) <= 2;
     }
 
     if (w <= 0 || h <= 0) {

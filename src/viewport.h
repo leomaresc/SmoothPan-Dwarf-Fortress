@@ -25,6 +25,7 @@ struct BlitClassification {
     bool in_ui = false;
     bool tile_sized = false;
     bool tile_aligned = false;
+    bool single_cell = false;  // exactly one map cell (±2px): smooth-movement sprites
     bool suspected_hud_false_positive = false;
 };
 

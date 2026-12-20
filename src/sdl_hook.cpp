@@ -303,23 +303,73 @@ int Hook_SDL_SetRenderTarget(SDL_Renderer* renderer, SDL_Texture* texture) {
     return True_SDL_SetRenderTarget(renderer, texture);
 }
 
+static bool map_shift_gate_active();  // defined below (post-viewport window)
+
+// DFHack's smooth-movement black-fills every tile under a moving sprite
+// (exactly one cell, grid-aligned) and expects DF's tile redraw blits to
+// land on the same rect. In the post-viewport window those blits ARE
+// pan-shifted (should_shift_blit), but fills were forwarded unshifted,
+// leaving a black strip along each travelled tile. Shift tile-aligned
+// map fills by the same pan offset; HUD fills (large, off-grid, or in
+// UI bands) keep passing through untouched via classify_blit.
+static bool fill_pan_shift_int(int x, int y, int w, int h, int* ox, int* oy) {
+    if (!is_enabled || !sdl_shift_mode_active() || !map_shift_gate_active()) return false;
+    BlitClassification c = classify_blit(x, y, w, h);
+    if (c.cls != BlitClass::Map || !c.tile_sized || !c.tile_aligned) return false;
+    const int sx = static_cast<int>(std::lround(g_camera.render_shift_x()));
+    const int sy = static_cast<int>(std::lround(g_camera.render_shift_y()));
+    if (sx == 0 && sy == 0) return false;
+    *ox = x - sx;
+    *oy = y - sy;
+    return true;
+}
+
+static bool fill_pan_shift_float(float x, float y, float w, float h, float* ox, float* oy) {
+    if (!is_enabled || !sdl_shift_mode_active() || !map_shift_gate_active()) return false;
+    BlitClassification c = classify_blit(static_cast<int>(std::floor(x)),
+                                         static_cast<int>(std::floor(y)),
+                                         static_cast<int>(std::ceil(w)),
+                                         static_cast<int>(std::ceil(h)));
+    if (c.cls != BlitClass::Map || !c.tile_sized || !c.tile_aligned) return false;
+    const float sx = g_camera.render_shift_x();
+    const float sy = g_camera.render_shift_y();
+    if (sx == 0.0f && sy == 0.0f) return false;
+    *ox = x - sx;
+    *oy = y - sy;
+    return true;
+}
+
 // 3.24.0: solid fills are how a HUD panel background may start the HUD phase;
 // the compositor uses them (like non-map blits) to end the captured map layer.
 int Hook_SDL_RenderFillRect(SDL_Renderer* renderer, const SDL_Rect* rect) {
+    SDL_Rect shifted = {};
+    const SDL_Rect* draw = rect;
+    if (rect && fill_pan_shift_int(rect->x, rect->y, rect->w, rect->h, &shifted.x, &shifted.y)) {
+        shifted.w = rect->w;
+        shifted.h = rect->h;
+        draw = &shifted;
+    }
     if (is_enabled && compositor_capturing()) {
-        if (rect) compositor_on_fill(renderer, static_cast<float>(rect->x), static_cast<float>(rect->y),
-                                     static_cast<float>(rect->w), static_cast<float>(rect->h));
+        if (draw) compositor_on_fill(renderer, static_cast<float>(draw->x), static_cast<float>(draw->y),
+                                     static_cast<float>(draw->w), static_cast<float>(draw->h));
         else compositor_on_fill(renderer, 0.0f, 0.0f, 1e6f, 1e6f);
     }
-    return True_SDL_RenderFillRect(renderer, rect);
+    return True_SDL_RenderFillRect(renderer, draw);
 }
 
 int Hook_SDL_RenderFillRectF(SDL_Renderer* renderer, const SDL_FRect* rect) {
+    SDL_FRect shifted = {};
+    const SDL_FRect* draw = rect;
+    if (rect && fill_pan_shift_float(rect->x, rect->y, rect->w, rect->h, &shifted.x, &shifted.y)) {
+        shifted.w = rect->w;
+        shifted.h = rect->h;
+        draw = &shifted;
+    }
     if (is_enabled && compositor_capturing()) {
-        if (rect) compositor_on_fill(renderer, rect->x, rect->y, rect->w, rect->h);
+        if (draw) compositor_on_fill(renderer, draw->x, draw->y, draw->w, draw->h);
         else compositor_on_fill(renderer, 0.0f, 0.0f, 1e6f, 1e6f);
     }
-    return True_SDL_RenderFillRectF(renderer, rect);
+    return True_SDL_RenderFillRectF(renderer, draw);
 }
 
 int Hook_SDL_RenderSetViewport(SDL_Renderer* renderer, const SDL_Rect* rect) {
@@ -479,7 +529,11 @@ static bool should_shift_blit(const BlitClassification& c) {
     // here (lower-z show-through); everything else must stay fixed.
     if (g_in_post_viewport_map_shift.load(std::memory_order_relaxed) &&
         !g_in_main_viewport_update.load(std::memory_order_relaxed)) {
-        return c.tile_sized && c.tile_aligned;
+        // smooth-movement draws interpolated sprites at fractional
+        // destinations (exactly one cell, off-grid): shift those too so
+        // they track the shifted map. HUD sprites stay excluded via
+        // single_cell (portraits/moon/icons are not one cell) and in_ui.
+        return c.tile_sized && (c.tile_aligned || c.single_cell);
     }
     return true;
 }
