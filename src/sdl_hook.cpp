@@ -315,7 +315,8 @@ static bool map_shift_gate_active();  // defined below (post-viewport window)
 static bool fill_pan_shift_int(int x, int y, int w, int h, int* ox, int* oy) {
     if (!is_enabled || !sdl_shift_mode_active() || !map_shift_gate_active()) return false;
     BlitClassification c = classify_blit(x, y, w, h);
-    if (c.cls != BlitClass::Map || !c.tile_sized || !c.tile_aligned) return false;
+    // Exactly one cell: DF's multi-cell background/area fills must not move.
+    if (c.cls != BlitClass::Map || !c.single_cell || !c.tile_aligned) return false;
     const int sx = static_cast<int>(std::lround(g_camera.render_shift_x()));
     const int sy = static_cast<int>(std::lround(g_camera.render_shift_y()));
     if (sx == 0 && sy == 0) return false;
@@ -330,7 +331,7 @@ static bool fill_pan_shift_float(float x, float y, float w, float h, float* ox, 
                                          static_cast<int>(std::floor(y)),
                                          static_cast<int>(std::ceil(w)),
                                          static_cast<int>(std::ceil(h)));
-    if (c.cls != BlitClass::Map || !c.tile_sized || !c.tile_aligned) return false;
+    if (c.cls != BlitClass::Map || !c.single_cell || !c.tile_aligned) return false;
     const float sx = g_camera.render_shift_x();
     const float sy = g_camera.render_shift_y();
     if (sx == 0.0f && sy == 0.0f) return false;

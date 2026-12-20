@@ -20,7 +20,7 @@ on:
         default: '53.18-r1'
       version:
         description: Release version (e.g. v1.3.0)
-        default: 'v1.3.2'
+        default: 'v1.3.3'
       publish:
         description: Publish GitHub releases
         type: boolean

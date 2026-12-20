@@ -21,10 +21,10 @@ Smooth sub-tile camera pan and zoom for **Dwarf Fortress**, as a [DFHack](https:
 |---|---|
 | **Dwarf Fortress** | **53.18** — the latest release as of 20 December 2026 |
 | **DFHack** | **53.18-r1** |
-| **Plugin build (source, `main`)** | **3.26.2** |
-| **Latest published release** | [v1.3.2](https://github.com/leomaresc/SmoothPan-Dwarf-Fortress/releases/tag/v1.3.2-linux) (build 3.26.2) — `v1.3.2-linux` / `v1.3.2-windows` |
+| **Plugin build (source, `main`)** | **3.26.3** |
+| **Latest published release** | [v1.3.3](https://github.com/leomaresc/SmoothPan-Dwarf-Fortress/releases/tag/v1.3.3-linux) (build 3.26.3) — `v1.3.3-linux` / `v1.3.3-windows` |
 
-Build 3.26.2 fixes the black-trail artefacts that appeared when DFHack's `smooth-movement` plugin was enabled at the same time — including during zoom transitions: map fills and interpolated sprites now receive the same pan shift and zoom transform as the tile blits.
+Build 3.26.3 fixes the black-trail artefacts that appeared when DFHack's `smooth-movement` plugin was enabled at the same time - including during zoom transitions: one-cell map fills and interpolated sprites now receive the same pan shift and zoom transform as tile blits.
 
 > [!WARNING]
 > DFHack plugins are version-locked. Older SmoothPan builds (for DFHack 53.16 or older) will **not** load on DFHack 53.18-r1 — use a build made for your exact DFHack version.
@@ -45,7 +45,7 @@ You need two things: [DFHack](https://github.com/DFHack/dfhack/releases) for you
 
 ### Windows
 
-1. Download `smoothpan-v1.3.2-windows-dfhack-53.18-r1.zip` and extract it.
+1. Download `smoothpan-v1.3.3-windows-dfhack-53.18-r1.zip` and extract it.
 2. Copy `smoothpan.plug.dll` to `<Dwarf Fortress>\hack\plugins\`.
 3. Launch DF through DFHack and, in the DFHack console:
 
@@ -62,8 +62,8 @@ You need two things: [DFHack](https://github.com/DFHack/dfhack/releases) for you
 ### Linux
 
 ```bash
-tar xzf smoothpan-v1.3.2-linux-dfhack-53.18-r1.tar.gz
-cd smoothpan-v1.3.2-linux-dfhack-53.18-r1/
+tar xzf smoothpan-v1.3.3-linux-dfhack-53.18-r1.tar.gz
+cd smoothpan-v1.3.3-linux-dfhack-53.18-r1/
 ./tools/linux/install.sh   # finds DF (Steam/Flatpak/DF_DIR), checks the DFHack version, installs
 ```
 
