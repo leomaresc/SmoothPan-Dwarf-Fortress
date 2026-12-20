@@ -7,6 +7,8 @@
 
 Smooth sub-tile camera pan and zoom for **Dwarf Fortress**, as a [DFHack](https://github.com/DFHack/dfhack) plugin. The game still simulates on integer tile coordinates (`window_x` / `window_y`); SmoothPan applies the fractional offset only at render time and compensates mouse input, so designation, hover and UI clicks stay aligned with what you see on screen — while the HUD stays put.
 
+![SmoothPan on Dwarf Fortress 53.18 (DFHack 53.18-r1), with DFHack's smooth-movement plugin enabled](docs/assets/smoothpan-53.18-demo.gif)
+
 > [!IMPORTANT]
 > **This is a maintenance fork.** The original project, [Jospehty/SmoothPan-Dwarf-Fortress](https://github.com/Jospehty/SmoothPan-Dwarf-Fortress), last shipped build 3.25.0 against DFHack 53.16 — it was no longer built for the current Dwarf Fortress, so the plugin stopped loading on up-to-date installs. This fork exists to fix exactly that: it is ported to the current release and kept working as DF and DFHack move forward.
 
@@ -19,10 +21,10 @@ Smooth sub-tile camera pan and zoom for **Dwarf Fortress**, as a [DFHack](https:
 |---|---|
 | **Dwarf Fortress** | **53.18** — the latest release as of 20 December 2026 |
 | **DFHack** | **53.18-r1** |
-| **Plugin build (source, `main`)** | **3.26.1** |
-| **Latest published release** | [v1.3.1](https://github.com/leomaresc/SmoothPan-Dwarf-Fortress/releases/tag/v1.3.1-linux) (build 3.26.0) — `v1.3.1-linux` / `v1.3.1-windows` |
+| **Plugin build (source, `main`)** | **3.26.2** |
+| **Latest published release** | [v1.3.2](https://github.com/leomaresc/SmoothPan-Dwarf-Fortress/releases/tag/v1.3.2-linux) (build 3.26.2) — `v1.3.2-linux` / `v1.3.2-windows` |
 
-Build 3.26.1 (on `main`, next release targets v1.3.2) also fixes the black-trail artefacts that appeared when DFHack's `smooth-movement` plugin was enabled at the same time: map fills and interpolated sprites now receive the same pan shift as the tile blits.
+Build 3.26.2 fixes the black-trail artefacts that appeared when DFHack's `smooth-movement` plugin was enabled at the same time — including during zoom transitions: map fills and interpolated sprites now receive the same pan shift and zoom transform as the tile blits.
 
 > [!WARNING]
 > DFHack plugins are version-locked. Older SmoothPan builds (for DFHack 53.16 or older) will **not** load on DFHack 53.18-r1 — use a build made for your exact DFHack version.
@@ -33,6 +35,7 @@ Build 3.26.1 (on `main`, next release targets v1.3.2) also fixes the black-trail
 - **Smooth zoom** — mouse wheel glides in and out around the cursor (RimWorld-style), on a retained-frame compositor that removes the black rebake bands of vanilla zoom
 - **Stable HUD** — toolbar, panels and overlays stay fixed while the map moves underneath
 - **Mouse sync** — world picks, mining designation drag and placement ghosts stay aligned with the shifted view
+- **smooth-movement compatible** — works together with DFHack 53.18's `smooth-movement` plugin: map fills and interpolated sprites receive the same pan shift and zoom transform as tile blits, with no black trail artefacts
 - **Smart performance** — conditional z-rebake only when lower levels / cliffs are visible, lazy minimap rebuilds while panning
 - **Diagnostics** — `smoothpan diag` / `smoothpan selftest` and F7–F11 capture tooling
 
@@ -42,7 +45,7 @@ You need two things: [DFHack](https://github.com/DFHack/dfhack/releases) for you
 
 ### Windows
 
-1. Download `smoothpan-v1.3.1-windows-dfhack-53.18-r1.zip` and extract it.
+1. Download `smoothpan-v1.3.2-windows-dfhack-53.18-r1.zip` and extract it.
 2. Copy `smoothpan.plug.dll` to `<Dwarf Fortress>\hack\plugins\`.
 3. Launch DF through DFHack and, in the DFHack console:
 
@@ -59,8 +62,8 @@ You need two things: [DFHack](https://github.com/DFHack/dfhack/releases) for you
 ### Linux
 
 ```bash
-tar xzf smoothpan-v1.3.1-linux-dfhack-53.18-r1.tar.gz
-cd smoothpan-v1.3.1-linux-dfhack-53.18-r1/
+tar xzf smoothpan-v1.3.2-linux-dfhack-53.18-r1.tar.gz
+cd smoothpan-v1.3.2-linux-dfhack-53.18-r1/
 ./tools/linux/install.sh   # finds DF (Steam/Flatpak/DF_DIR), checks the DFHack version, installs
 ```
 
