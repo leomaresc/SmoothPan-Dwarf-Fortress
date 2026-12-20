@@ -17,10 +17,10 @@ on:
     inputs:
       dfhack_ref:
         description: DFHack tag to build against
-        default: '53.16-r1.1'
+        default: '53.18-r1'
       version:
         description: Release version (e.g. v1.3.0)
-        default: 'v1.3.0'
+        default: 'v1.3.1'
       publish:
         description: Publish GitHub releases
         type: boolean
@@ -30,11 +30,11 @@ permissions:
   contents: write
 
 env:
-  DFHACK_REF: ${{ inputs.dfhack_ref || '53.16-r1.1' }}
+  DFHACK_REF: ${{ inputs.dfhack_ref || '53.18-r1' }}
 
 jobs:
   linux:
-    name: Linux (DFHack ${{ inputs.dfhack_ref || '53.16-r1.1' }})
+    name: Linux (DFHack ${{ inputs.dfhack_ref || '53.18-r1' }})
     runs-on: ubuntu-22.04
     steps:
       - name: Install build dependencies
@@ -105,7 +105,7 @@ jobs:
           path: dist/${{ env.LINUX_NAME }}.tar.gz
 
   windows:
-    name: Windows (DFHack ${{ inputs.dfhack_ref || '53.16-r1.1' }})
+    name: Windows (DFHack ${{ inputs.dfhack_ref || '53.18-r1' }})
     runs-on: windows-2022
     steps:
       - uses: actions/setup-python@v5

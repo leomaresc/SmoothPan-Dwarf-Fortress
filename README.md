@@ -1,10 +1,12 @@
 # SmoothPan
 
-Smooth sub-tile WASD camera panning for **Dwarf Fortress Premium** (DF 50.x), implemented as a [DFHack](https://github.com/DFHack/dfhack) plugin.
+Smooth sub-tile WASD camera panning for **Dwarf Fortress Premium** (DF 53.x), implemented as a [DFHack](https://github.com/DFHack/dfhack) plugin.
 
 The game continues to simulate on integer tile coordinates (`window_x` / `window_y`). Sub-pixel motion is applied only at render time by shifting map SDL blits. Mouse input is compensated so designation, hover, and UI clicks stay aligned with what you see on screen.
 
 **Latest release: [v1.2.0](releases/v1.2.0/)** (plugin build 3.14.1) — stable smooth pan foundation with integrated edge tile stretch (gap-free fast MMB/WASD).
+
+**DF 53.18 / DFHack 53.18-r1:** community fork [leomaresc/SmoothPan-Dwarf-Fortress](https://github.com/leomaresc/SmoothPan-Dwarf-Fortress) publishes **v1.3.1 (build 3.26.0)** rebuilt against DFHack 53.18-r1 for Dwarf Fortress 53.18 — see its Releases page. Older DLLs (built for DFHack 53.16-r1.1 / 53.14-r2) will not load on DFHack 53.18-r1.
 
 **Testing: v1.3.0 (build 3.25.0) — smooth zoom + Linux.** Wheel over the map glides in/out about the cursor (RimWorld-style), built on a retained-frame map compositor that also removes the black rebake bands of vanilla zoom. Now builds for **Linux** as well as Windows. Releases are published by CI on the [Releases page](../../releases) as `v1.3.0-linux` and `v1.3.0-windows` (Windows build untested). Design: [docs/SMOOTH_ZOOM.md](docs/SMOOTH_ZOOM.md). Linux install + test guide: [docs/LINUX_TESTING.md](docs/LINUX_TESTING.md). `smoothpan zoom off` / `smoothpan compositor off` fall back to the 3.23 behaviour.
 
