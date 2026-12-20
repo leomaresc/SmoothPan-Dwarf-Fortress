@@ -344,15 +344,31 @@ static bool fill_pan_shift_float(float x, float y, float w, float h, float* ox, 
 int Hook_SDL_RenderFillRect(SDL_Renderer* renderer, const SDL_Rect* rect) {
     SDL_Rect shifted = {};
     const SDL_Rect* draw = rect;
+    bool pan_shifted = false;
     if (rect && fill_pan_shift_int(rect->x, rect->y, rect->w, rect->h, &shifted.x, &shifted.y)) {
         shifted.w = rect->w;
         shifted.h = rect->h;
         draw = &shifted;
+        pan_shifted = true;
     }
     if (is_enabled && compositor_capturing()) {
         if (draw) compositor_on_fill(renderer, static_cast<float>(draw->x), static_cast<float>(draw->y),
                                      static_cast<float>(draw->w), static_cast<float>(draw->h));
         else compositor_on_fill(renderer, 0.0f, 0.0f, 1e6f, 1e6f);
+    }
+    // Zoom: post-layer map blits are scaled about the frame anchor (or
+    // dropped on retained-bake bridge frames) by compositor_post_blit.
+    // Pan-shifted fills must take the same transform, or smooth-movement's
+    // blackout fills land unscaled/off-anchor against the scaled redraws
+    // and show as black boxes for the duration of the zoom gesture.
+    if (pan_shifted && is_enabled && compositor_layer_done()) {
+        SDL_FRect fr = { static_cast<float>(draw->x), static_cast<float>(draw->y),
+                         static_cast<float>(draw->w), static_cast<float>(draw->h) };
+        if (!compositor_post_blit(&fr)) return 0;  // retained bake on screen: skip, like post blits
+        if (True_SDL_RenderFillRectF &&
+            (fr.x != static_cast<float>(draw->x) || fr.y != static_cast<float>(draw->y) ||
+             fr.w != static_cast<float>(draw->w) || fr.h != static_cast<float>(draw->h)))
+            return True_SDL_RenderFillRectF(renderer, &fr);
     }
     return True_SDL_RenderFillRect(renderer, draw);
 }
@@ -360,14 +376,21 @@ int Hook_SDL_RenderFillRect(SDL_Renderer* renderer, const SDL_Rect* rect) {
 int Hook_SDL_RenderFillRectF(SDL_Renderer* renderer, const SDL_FRect* rect) {
     SDL_FRect shifted = {};
     const SDL_FRect* draw = rect;
+    bool pan_shifted = false;
     if (rect && fill_pan_shift_float(rect->x, rect->y, rect->w, rect->h, &shifted.x, &shifted.y)) {
         shifted.w = rect->w;
         shifted.h = rect->h;
         draw = &shifted;
+        pan_shifted = true;
     }
     if (is_enabled && compositor_capturing()) {
         if (draw) compositor_on_fill(renderer, draw->x, draw->y, draw->w, draw->h);
         else compositor_on_fill(renderer, 0.0f, 0.0f, 1e6f, 1e6f);
+    }
+    if (pan_shifted && is_enabled && compositor_layer_done()) {
+        SDL_FRect fr = *draw;
+        if (!compositor_post_blit(&fr)) return 0;  // retained bake on screen: skip, like post blits
+        return True_SDL_RenderFillRectF(renderer, &fr);
     }
     return True_SDL_RenderFillRectF(renderer, draw);
 }
